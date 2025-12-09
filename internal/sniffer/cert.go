@@ -123,7 +123,7 @@ func LoadCertificateFromURL(urlStr string) (*x509.Certificate, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to establish TLS connection: %w", err)
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 
 	// Get the peer certificates
 	certs := conn.ConnectionState().PeerCertificates
@@ -166,7 +166,7 @@ func LoadCertificateFromURLInsecure(urlStr string) (*x509.Certificate, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to establish TLS connection: %w", err)
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 
 	// Get the peer certificates
 	certs := conn.ConnectionState().PeerCertificates

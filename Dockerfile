@@ -1,11 +1,11 @@
 # Dockerfile for tlsniffer
 
-FROM golang:1.21-alpine AS builder
+FROM cgr.dev/chainguard/go:latest AS builder
 
 WORKDIR /app
 
 # Copy go mod files
-COPY go.mod go.sum ./
+COPY go.mod ./
 RUN go mod download
 
 # Copy source code
@@ -15,9 +15,7 @@ COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -o /tlsniffer ./cmd/tlsniffer
 
 # Final stage
-FROM alpine:latest
-
-RUN apk --no-cache add ca-certificates
+FROM cgr.dev/chainguard/static:latest
 
 WORKDIR /root/
 

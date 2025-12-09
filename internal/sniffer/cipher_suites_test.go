@@ -15,6 +15,7 @@ func TestTLSVersionToString(t *testing.T) {
 		{"TLS 1.1", tls.VersionTLS11, "TLS 1.1"},
 		{"TLS 1.2", tls.VersionTLS12, "TLS 1.2"},
 		{"TLS 1.3", tls.VersionTLS13, "TLS 1.3"},
+		//nolint:staticcheck // SA1019: We need to detect deprecated SSL 3.0 for security analysis
 		{"SSL 3.0", tls.VersionSSL30, "SSL 3.0"},
 		{"Unknown version", uint16(0x9999), "Unknown (0x9999)"},
 		{"Zero version", uint16(0), "Unknown (0x0000)"},

@@ -5,6 +5,12 @@ import (
 	"os"
 )
 
+var (
+	version = "dev"
+	commit  = "none"
+	date    = "unknown"
+)
+
 func main() {
 	if err := run(); err != nil {
 		slog.Error("fatal error", "error", err)
@@ -13,7 +19,10 @@ func main() {
 }
 
 func run() error {
-	slog.Info("TLS Sniffer - Starting...")
+	slog.Info("TLS Sniffer - Starting...",
+		"version", version,
+		"commit", commit,
+		"date", date)
 
 	// Application logic goes here
 

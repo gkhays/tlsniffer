@@ -17,6 +17,7 @@ func TLSVersionToString(version uint16) string {
 		return "TLS 1.2"
 	case tls.VersionTLS13:
 		return "TLS 1.3"
+	//nolint:staticcheck // SA1019: We need to detect deprecated SSL 3.0 for security analysis
 	case tls.VersionSSL30:
 		return "SSL 3.0"
 	default:

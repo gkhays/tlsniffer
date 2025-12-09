@@ -176,7 +176,7 @@ func TestTLSServerSocket(t *testing.T) {
 
 			// Handle connection in a separate goroutine
 			go func(c net.Conn) {
-				defer c.Close()
+				defer func() { _ = c.Close() }()
 
 				// Read data from client
 				buf := make([]byte, 1024)
@@ -230,7 +230,9 @@ func TestTLSServerSocket(t *testing.T) {
 	// Get TLS version from the connection
 	connVersion, err := sniffer.GetTLSVersionFromConn(testConn)
 	if err != nil {
-		testConn.Close()
+		if closeErr := testConn.Close(); closeErr != nil {
+			t.Errorf("failed to close connection: %v", closeErr)
+		}
 		t.Fatalf("Error getting TLS protocol version from connection: %v", err)
 	}
 
@@ -239,7 +241,9 @@ func TestTLSServerSocket(t *testing.T) {
 
 	// Verify TLS version is 1.2 or greater
 	if connVersion < tls.VersionTLS12 {
-		testConn.Close()
+		if closeErr := testConn.Close(); closeErr != nil {
+			t.Errorf("failed to close connection: %v", closeErr)
+		}
 		t.Fatalf("TLS version %s (0x%04x) is less than TLS 1.2 (0x%04x)", connVersionStr, connVersion, tls.VersionTLS12)
 	}
 	slog.Info("TLS version verified (connection)", "version", connVersionStr, "requirement", "TLS 1.2 minimum")
@@ -247,7 +251,9 @@ func TestTLSServerSocket(t *testing.T) {
 	// Send some data to avoid EOF error on server side
 	_, err = testConn.Write([]byte("test message\n"))
 	if err != nil {
-		testConn.Close()
+		if closeErr := testConn.Close(); closeErr != nil {
+			t.Errorf("failed to close connection: %v", closeErr)
+		}
 		t.Errorf("failed to write to server: %v", err)
 	}
 
@@ -255,14 +261,18 @@ func TestTLSServerSocket(t *testing.T) {
 	buf := make([]byte, 1024)
 	n, err := testConn.Read(buf)
 	if err != nil {
-		testConn.Close()
+		if closeErr := testConn.Close(); closeErr != nil {
+			t.Errorf("failed to close connection: %v", closeErr)
+		}
 		t.Errorf("failed to read from server: %v", err)
 	} else {
 		slog.Info("received response from server", "bytes", n, "data", string(buf[:n]))
 	}
 
 	// Close test connection
-	testConn.Close()
+	if err := testConn.Close(); err != nil {
+		t.Errorf("failed to close connection: %v", err)
+	}
 
 	// Run for 5 seconds
 	slog.Info("Running test for 5 seconds...")

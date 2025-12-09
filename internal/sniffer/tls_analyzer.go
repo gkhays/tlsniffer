@@ -29,6 +29,7 @@ func GetTLSProtocolVersion(server *http.Server) (uint16, error) {
 	}
 
 	// Reject SSL 3.0
+	//nolint:staticcheck // SA1019: We need to detect deprecated SSL 3.0 for security analysis
 	if minVersion == tls.VersionSSL30 {
 		return 0, fmt.Errorf("SSL 3.0 is not supported due to security vulnerabilities")
 	}
@@ -54,11 +55,6 @@ func GetTLSVersionFromListener(listener net.Listener, tlsConfig *tls.Config) (ui
 		minVersion = tls.VersionTLS10
 	}
 
-	// Reject SSL 3.0
-	if minVersion == tls.VersionSSL30 {
-		return 0, fmt.Errorf("SSL 3.0 is not supported due to security vulnerabilities")
-	}
-
 	return minVersion, nil
 }
 
@@ -76,11 +72,6 @@ func GetTLSVersionFromConn(conn net.Conn) (uint16, error) {
 
 	// Get the connection state
 	state := tlsConn.ConnectionState()
-
-	// Reject SSL 3.0
-	if state.Version == tls.VersionSSL30 {
-		return 0, fmt.Errorf("SSL 3.0 is not supported due to security vulnerabilities")
-	}
 
 	return state.Version, nil
 }
